@@ -54,10 +54,10 @@ function inside(box, lat, lng) {
   return lat >= box.south && lat <= box.north && lng >= box.west && lng <= box.east;
 }
 
-async function searchCell(Place, cell, onWait) {
+async function searchCell(Place, cell, onWait, includedType) {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await searchCellOnce(Place, cell);
+      return await searchCellOnce(Place, cell, includedType);
     } catch (e) {
       if (!isQuotaError(e) || attempt >= MAX_RETRIES) throw e;
       const seconds = 10 * 2 ** attempt; // quota par minute dépassé : on attend puis on réessaie
@@ -67,13 +67,14 @@ async function searchCell(Place, cell, onWait) {
   }
 }
 
-async function searchCellOnce(Place, cell) {
+async function searchCellOnce(Place, cell, includedType) {
   const lat = (cell.north + cell.south) / 2;
   const lng = (cell.east + cell.west) / 2;
   const radius = Math.min(50000, distanceMeters(lat, lng, cell.north, cell.east));
   const { places } = await Place.searchNearby({
     fields: SEARCH_FIELDS,
     language: "fr",
+    ...(includedType ? { includedTypes: [includedType] } : {}),
     locationRestriction: { center: { lat, lng }, radius },
     maxResultCount: MAX_PER_QUERY,
   });
@@ -102,8 +103,8 @@ function toBusiness(p, lat, lng) {
   };
 }
 
-// box : { south, west, north, east }. Retourne { businesses, requests, truncated }.
-async function listBusinesses(Place, box, onProgress = () => {}) {
+// box : { south, west, north, east }. includedType (facultatif) : type Google, ex. "bakery". Retourne { businesses, requests, truncated }.
+async function listBusinesses(Place, box, onProgress = () => {}, includedType = null) {
   const found = new Map();
   const queue = splitCell(box, INITIAL_GRID, 0);
   let requests = 0;
@@ -114,7 +115,7 @@ async function listBusinesses(Place, box, onProgress = () => {}) {
     const results = await Promise.all(batch.map(async cell => {
       if (requests >= MAX_REQUESTS) { truncated = true; return null; }
       requests++;
-      return { cell, places: await searchCell(Place, cell, waiting => onProgress({ requests, found: found.size, waiting })) };
+      return { cell, places: await searchCell(Place, cell, waiting => onProgress({ requests, found: found.size, waiting }), includedType) };
     }));
 
     for (const r of results) {

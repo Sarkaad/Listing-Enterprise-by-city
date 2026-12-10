@@ -1,4 +1,4 @@
-// Affiche les entreprises sous forme de cartes numérotées, avec une courte description de leur activité.
+// Affiche les entreprises sous forme de cartes : photo, logo, description courte, favoris.
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -26,23 +26,6 @@ function categoryLabel(b) {
   return b.type ? b.type.replaceAll("_", " ") : "";
 }
 
-function ratingBlock(b) {
-  if (!b.rating) return null;
-  const box = el("span", "rating");
-  box.title = `${b.rating.toFixed(1)} sur 5`;
-  box.append(el("span", "stars", "★".repeat(Math.round(b.rating)) + "☆".repeat(5 - Math.round(b.rating))));
-  box.append(` ${b.rating.toFixed(1).replace(".", ",")}`);
-  if (b.ratingCount) box.append(el("span", "muted", ` (${b.ratingCount.toLocaleString("fr-FR")} avis)`));
-  return box;
-}
-
-// Couleur stable par entreprise, pour les cartes sans photo et les logos de secours.
-function hue(text) {
-  let h = 0;
-  for (const c of text || "?") h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
-}
-
 function initials(name) {
   const words = (name || "?").replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
@@ -54,7 +37,6 @@ function logoBlock(b) {
   const box = el("div", "logo");
   const fallback = () => {
     box.replaceChildren(initials(b.name));
-    box.style.background = `hsl(${hue(b.name)} 55% 45%)`;
     box.classList.add("logo-initials");
   };
   let host = null;
@@ -71,10 +53,22 @@ function logoBlock(b) {
   return box;
 }
 
+function favoriteButton(b) {
+  const btn = el("button", "fav-button");
+  btn.type = "button";
+  btn.dataset.favId = b.id;
+  const sync = on => {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? `Retirer ${b.name} des favoris` : `Ajouter ${b.name} aux favoris`);
+    btn.textContent = on ? "♥" : "♡";
+  };
+  sync(isFavorite(b.id));
+  btn.addEventListener("click", () => sync(toggleFavorite(b)));
+  return btn;
+}
+
 function coverBlock(b, index) {
   const cover = el("div", "cover");
-  const h = hue(b.name);
-  cover.style.background = `linear-gradient(135deg, hsl(${h} 60% 62%), hsl(${(h + 40) % 360} 55% 48%))`;
   if (b.photoUrl) {
     const img = el("img");
     img.src = b.photoUrl;
@@ -83,61 +77,87 @@ function coverBlock(b, index) {
     img.onerror = () => img.remove();
     cover.append(img);
     if (b.photoAuthor?.name) {
-      const credit = b.photoAuthor.url ? link(b.photoAuthor.url, `© ${b.photoAuthor.name}`, "credit") : el("span", "credit", `© ${b.photoAuthor.name}`);
-      cover.append(credit);
+      cover.append(b.photoAuthor.url
+        ? link(b.photoAuthor.url, `© ${b.photoAuthor.name}`, "credit")
+        : el("span", "credit", `© ${b.photoAuthor.name}`));
     }
+  } else {
+    cover.classList.add("cover-empty");
+    cover.append(el("span", "cover-initials", initials(b.name)));
   }
-  cover.append(el("span", "rank", String(index + 1)));
-  cover.append(logoBlock(b));
+  if (index != null) cover.append(el("span", "rank", String(index + 1).padStart(2, "0")));
+  cover.append(favoriteButton(b));
   return cover;
 }
 
-function businessCard(b, index) {
+function ratingText(b) {
+  if (!b.rating) return null;
+  const count = b.ratingCount ? ` · ${b.ratingCount.toLocaleString("fr-FR")} avis` : "";
+  return `★ ${b.rating.toFixed(1).replace(".", ",")}${count}`;
+}
+
+// index : position dans la liste (null pour ne pas afficher de numéro).
+function businessCard(b, index = null) {
   const li = el("li", "card");
   const description = describeBusiness(b);
   const category = categoryLabel(b);
-  li.dataset.type = category;
+  li.dataset.id = b.id;
   li.dataset.search = [b.name, category, description.text, b.address].join(" ").toLowerCase();
 
   li.append(coverBlock(b, index));
-  const body = el("div", "card-body");
-  body.append(el("h3", "name", b.name || "(sans nom)"));
-  if (category) body.append(el("span", "chip", category));
 
-  body.append(el("p", "description", description.text));
-  body.append(el("span", `source source-${description.source}`, SOURCE_LABELS[description.source]));
+  const body = el("div", "card-body");
+  body.append(logoBlock(b));
+
+  const text = el("div", "card-text");
+  if (category) text.append(el("span", "category", category));
+  text.append(el("h3", "name", b.name || "(sans nom)"));
+  text.append(el("p", "description", description.text));
+  text.append(el("span", `source source-${description.source}`, SOURCE_LABELS[description.source]));
+  body.append(text);
+  li.append(body);
 
   const meta = el("div", "meta");
-  const rating = ratingBlock(b);
-  if (rating) meta.append(rating);
+  const rating = ratingText(b);
+  if (rating) meta.append(el("span", "rating", rating));
   if (b.address) meta.append(el("address", "address", b.address));
-  body.append(meta);
+  li.append(meta);
 
   const actions = el("div", "actions");
   const mapsUrl = b.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name} ${b.address ?? ""}`)}&query_place_id=${encodeURIComponent(b.id)}`;
-  actions.append(link(mapsUrl, "Voir sur la carte"));
+  actions.append(link(mapsUrl, "Carte"));
   if (b.website) actions.append(link(b.website, "Site web"));
   if (b.phone) {
     const tel = el("a", "action", b.phone);
     tel.href = `tel:${b.phone.replace(/[^\d+]/g, "")}`;
     actions.append(tel);
   }
-  body.append(actions);
-  li.append(body);
+  li.append(actions);
   return li;
 }
 
-function renderBusinesses(listEl, businesses) {
-  listEl.replaceChildren(...businesses.map(businessCard));
+function renderBusinesses(listEl, businesses, numbered = true) {
+  listEl.replaceChildren(...businesses.map((b, i) => businessCard(b, numbered ? i : null)));
+}
+
+// Met à jour les cœurs de toutes les cartes affichées après un changement de favoris.
+function syncFavoriteButtons(root = document) {
+  for (const btn of root.querySelectorAll(".fav-button")) {
+    const on = isFavorite(btn.dataset.favId);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "♥" : "♡";
+  }
 }
 
 // Placeholders animés pendant la recherche.
-function renderSkeleton(listEl, count = 6) {
+function renderSkeleton(listEl, count = 10) {
   const items = Array.from({ length: count }, () => {
     const li = el("li", "card skeleton");
     li.setAttribute("aria-hidden", "true");
     const body = el("div", "card-body");
-    body.append(el("div", "sk sk-title"), el("div", "sk sk-line"), el("div", "sk sk-line short"));
+    const text = el("div", "card-text");
+    text.append(el("div", "sk sk-title"), el("div", "sk sk-line"), el("div", "sk sk-line short"));
+    body.append(el("div", "logo sk"), text);
     li.append(el("div", "cover sk"), body);
     return li;
   });

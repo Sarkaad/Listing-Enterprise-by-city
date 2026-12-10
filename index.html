@@ -4,52 +4,76 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Entreprises par ville</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <h1>Entreprises par ville</h1>
-      <p class="tagline">Choisissez une ville : découvrez 100 entreprises qui s'y trouvent et ce que fait chacune d'elles.</p>
-      <div class="search-card">
-        <label for="city">Ville</label>
-        <input id="city" list="city-options" placeholder="Tapez le nom d'une ville…" autocomplete="off">
-        <datalist id="city-options"></datalist>
-        <div id="google-autocomplete" hidden></div>
-        <p id="error" role="alert" hidden></p>
-      </div>
-    </div>
+  <header class="topbar">
+    <span class="wordmark">Listing<br>Enterprise</span>
+    <button id="open-favorites" class="menu-button" type="button" aria-controls="favorites" aria-expanded="false">
+      <span class="menu-label">Favoris <span id="favorites-count" class="badge">0</span></span>
+      <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
   </header>
 
-  <main class="wrap">
-    <section id="selected" hidden>
-      <div>
-        <h2 id="selected-name"></h2>
-        <p id="selected-detail"></p>
+  <section class="hero">
+    <p class="eyebrow">Annuaire des entreprises</p>
+    <h1>Ville <span class="slash">/</span> <em>Type d'entreprise</em></h1>
+
+    <div class="searchbar" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <div class="field field-city">
+        <label for="city" class="sr-only">Ville</label>
+        <input id="city" list="city-options" placeholder="Ville" autocomplete="off">
+        <datalist id="city-options"></datalist>
+        <div id="google-autocomplete" hidden></div>
       </div>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="field field-type">
+        <label for="type" class="sr-only">Type d'entreprise</label>
+        <input id="type" list="type-options" placeholder="Type d'entreprise (facultatif)" autocomplete="off">
+        <datalist id="type-options"></datalist>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </section>
+
+  <main>
+    <section id="selected" hidden>
+      <h2 id="selected-name"></h2>
+      <p id="selected-detail"></p>
       <p id="status" role="status" hidden></p>
     </section>
 
-    <div id="toolbar" class="toolbar" hidden>
-      <input id="filter-text" type="search" placeholder="Filtrer par nom, activité ou adresse…" aria-label="Filtrer les entreprises">
-      <select id="filter-type" aria-label="Filtrer par catégorie">
-        <option value="">Toutes les catégories</option>
-      </select>
-      <span id="filter-count" class="count"></span>
-    </div>
-
     <ol id="results" class="cards"></ol>
-    <p id="empty" class="empty" hidden>Aucune entreprise ne correspond à ce filtre.</p>
+    <p id="empty" class="empty" hidden>Aucune entreprise ne correspond à ce type.</p>
+
+    <div class="reset-row">
+      <button id="reset" class="outline-button" type="button">Réinitialiser</button>
+    </div>
   </main>
 
-  <footer class="wrap footer">
-    Données : Google Places. Les descriptions viennent de Google quand elles existent, sinon elles sont déduites de la catégorie de l'entreprise.
+  <aside id="favorites" class="drawer" aria-label="Favoris" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Favoris</h2>
+      <button id="close-favorites" class="close-button" type="button" aria-label="Fermer">×</button>
+    </div>
+    <p id="favorites-empty" class="drawer-empty">Aucun favori pour l'instant. Cliquez sur ♡ sur une carte pour l'ajouter.</p>
+    <ol id="favorites-list" class="cards cards-drawer"></ol>
+  </aside>
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <footer class="footer">
+    Données Google Places · Les descriptions viennent de Google quand elles existent, sinon elles sont déduites de la catégorie de l'entreprise.
   </footer>
 
   <script src="config.js" onerror="void 0"></script>
   <script src="cities.js"></script>
   <script src="businesses.js"></script>
   <script src="descriptions.js"></script>
+  <script src="favorites.js"></script>
   <script src="display.js"></script>
   <script src="app.js"></script>
 </body>

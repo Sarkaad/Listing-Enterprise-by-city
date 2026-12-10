@@ -1,6 +1,6 @@
 # Listing Enterprise by City
 
-Page web simple (HTML, CSS, JavaScript sans framework) : on choisit une ville avec l'autocomplétion Google, et la page affiche 100 entreprises situées dans cette ville, sous forme de cartes : photo, logo, catégorie, une courte description de ce que fait l'entreprise, note, adresse, site web et téléphone. On peut filtrer les cartes par nom, activité ou catégorie.
+Page web simple (HTML, CSS, JavaScript sans framework), au style éditorial noir et blanc. On choisit une ville (autocomplétion Google) et, si on veut, un type d'entreprise (boulangerie, avocat, hôtel…). La page affiche jusqu'à 100 entreprises sous forme de cartes : photo, logo, une courte description de ce que fait l'entreprise, note, adresse, site web et téléphone. Chaque carte peut être mise en favori (♡) ; le bouton menu en haut à droite affiche la liste des favoris, conservée dans le navigateur. Le bouton « Réinitialiser » efface la recherche.
 
 ## Lancer le projet
 
@@ -19,7 +19,8 @@ Sans `config.js`, la page fonctionne avec une courte liste de villes intégrée 
 | `app.js` | Sélection de la ville (Google Places Autocomplete), lance la recherche, affiche l'état |
 | `businesses.js` | `listBusinesses` : recherche des entreprises par grille de cellules |
 | `display.js` | `renderBusinesses` : affichage des cartes (photo, logo, description, actions) |
-| `descriptions.js` | `describeBusiness` : courte description de l'activité de chaque entreprise |
+| `descriptions.js` | `describeBusiness` : courte description de l'activité de chaque entreprise ; `TYPE_OPTIONS` : types proposés dans la recherche |
+| `favorites.js` | Favoris enregistrés dans le navigateur (`localStorage`) |
 | `cities.js` | Liste de villes de secours |
 | `config.example.js` | Modèle pour la clé API |
 
