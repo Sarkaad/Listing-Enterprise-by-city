@@ -6,6 +6,11 @@ const selectedName = document.getElementById("selected-name");
 const selectedDetail = document.getElementById("selected-detail");
 const resultsEl = document.getElementById("results");
 const statusEl = document.getElementById("status");
+const toolbarEl = document.getElementById("toolbar");
+const filterText = document.getElementById("filter-text");
+const filterType = document.getElementById("filter-type");
+const filterCount = document.getElementById("filter-count");
+const emptyEl = document.getElementById("empty");
 
 let PlaceClass = null; // défini en mode Google
 
@@ -20,6 +25,7 @@ let selectedCity = null;
 function selectCity(city) {
   selectedCity = city;
   resultsEl.replaceChildren();
+  resetToolbar();
   selectedEl.hidden = !city;
   if (!city) return;
   selectedName.textContent = city.name;
@@ -31,10 +37,14 @@ let loadToken = 0;
 async function loadBusinesses(city) {
   const token = ++loadToken;
   statusEl.hidden = false;
+  statusEl.classList.remove("loading");
   if (!PlaceClass || !city.box) {
-    statusEl.textContent = "Recherche des entreprises disponible en mode Google uniquement.";
+    statusEl.textContent = "Recherche des entreprises disponible en mode Google uniquement (ajoutez votre clé dans config.js).";
     return;
   }
+  statusEl.classList.add("loading");
+  statusEl.textContent = "Recherche…";
+  renderSkeleton(resultsEl);
   try {
     const result = await listBusinesses(PlaceClass, city.box, p => {
       if (token === loadToken) statusEl.textContent = p.waiting
@@ -42,14 +52,55 @@ async function loadBusinesses(city) {
         : `Recherche… ${p.found} entreprises (${p.requests} requêtes)`;
     });
     if (token !== loadToken) return;
+    statusEl.classList.remove("loading");
     statusEl.textContent = `${result.businesses.length} entreprises trouvées (${result.requests} requêtes)` +
       (result.truncated ? " — résultat incomplet (limite atteinte)" : "");
-    console.log(result.businesses);
     renderBusinesses(resultsEl, result.businesses);
+    fillToolbar();
   } catch (e) {
-    if (token === loadToken) statusEl.textContent = `Erreur de recherche : ${e.message}`;
+    if (token !== loadToken) return;
+    statusEl.classList.remove("loading");
+    statusEl.textContent = `Erreur de recherche : ${e.message}`;
+    resultsEl.replaceChildren();
   }
 }
+
+// Filtres : texte libre (nom, activité, adresse) et catégorie.
+function resetToolbar() {
+  toolbarEl.hidden = true;
+  emptyEl.hidden = true;
+  filterText.value = "";
+  filterType.replaceChildren(new Option("Toutes les catégories", ""));
+}
+
+function fillToolbar() {
+  const counts = new Map();
+  for (const li of resultsEl.children) {
+    const t = li.dataset.type;
+    if (t) counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  const types = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  for (const [t, n] of types) filterType.append(new Option(`${t} (${n})`, t));
+  toolbarEl.hidden = resultsEl.children.length === 0;
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = filterText.value.trim().toLowerCase();
+  const type = filterType.value;
+  let shown = 0;
+  for (const li of resultsEl.children) {
+    const ok = (!q || li.dataset.search.includes(q)) && (!type || li.dataset.type === type);
+    li.hidden = !ok;
+    if (ok) shown++;
+  }
+  const total = resultsEl.children.length;
+  filterCount.textContent = shown === total ? `${total} entreprises` : `${shown} sur ${total}`;
+  emptyEl.hidden = shown > 0;
+}
+
+filterText.addEventListener("input", applyFilters);
+filterType.addEventListener("change", applyFilters);
 
 cityInput.addEventListener("input", () => {
   const value = cityInput.value.trim().toLowerCase();

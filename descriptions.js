@@ -1,0 +1,172 @@
+// Description courte (une ou deux phrases) de ce que fait chaque entreprise.
+// Ordre de priorité :
+//   1. editorialSummary : résumé rédigé par Google (existe surtout pour les lieux connus) ;
+//   2. generativeSummary.overview : résumé généré par l'IA de Google (pas disponible partout) ;
+//   3. une phrase écrite à partir de la catégorie Google de l'entreprise (TYPE_DESCRIPTIONS) ;
+//   4. à défaut, le nom de la catégorie tel que Google l'affiche en français.
+
+const TYPE_DESCRIPTIONS = {
+  // Alimentation et restauration
+  restaurant: "Restaurant : sert des repas à consommer sur place ou à emporter.",
+  french_restaurant: "Restaurant de cuisine française.",
+  italian_restaurant: "Restaurant italien : pâtes, pizzas et spécialités italiennes.",
+  pizza_restaurant: "Pizzeria : prépare des pizzas à consommer sur place ou à emporter.",
+  japanese_restaurant: "Restaurant japonais : sushis, ramens et autres spécialités japonaises.",
+  sushi_restaurant: "Restaurant de sushis et de spécialités japonaises.",
+  chinese_restaurant: "Restaurant de cuisine chinoise.",
+  indian_restaurant: "Restaurant de cuisine indienne.",
+  thai_restaurant: "Restaurant de cuisine thaïlandaise.",
+  vietnamese_restaurant: "Restaurant de cuisine vietnamienne.",
+  lebanese_restaurant: "Restaurant de cuisine libanaise.",
+  mexican_restaurant: "Restaurant de cuisine mexicaine.",
+  american_restaurant: "Restaurant de cuisine américaine.",
+  african_restaurant: "Restaurant de cuisine africaine.",
+  seafood_restaurant: "Restaurant de poissons et fruits de mer.",
+  steak_house: "Grill spécialisé dans les viandes et steaks.",
+  hamburger_restaurant: "Restaurant de burgers.",
+  fast_food_restaurant: "Restauration rapide : repas servis vite, sur place ou à emporter.",
+  vegetarian_restaurant: "Restaurant végétarien.",
+  vegan_restaurant: "Restaurant végan, sans produits d'origine animale.",
+  brunch_restaurant: "Restaurant spécialisé dans les brunchs.",
+  meal_takeaway: "Vente de plats à emporter.",
+  meal_delivery: "Livraison de repas à domicile.",
+  cafe: "Café : boissons chaudes, en-cas et pâtisseries.",
+  coffee_shop: "Coffee shop : cafés de spécialité et petite restauration.",
+  tea_house: "Salon de thé.",
+  bar: "Bar : sert des boissons, avec ou sans alcool, et parfois de quoi grignoter.",
+  pub: "Pub : bières, boissons et ambiance conviviale.",
+  wine_bar: "Bar à vin : dégustation de vins au verre, souvent avec planches à partager.",
+  night_club: "Boîte de nuit : soirées dansantes avec DJ.",
+  bakery: "Boulangerie : fabrique et vend du pain, des viennoiseries et des pâtisseries.",
+  ice_cream_shop: "Glacier : glaces et sorbets.",
+  sandwich_shop: "Sandwicherie : sandwichs et snacks à emporter.",
+  confectionery: "Confiserie : bonbons, chocolats et douceurs.",
+  grocery_store: "Épicerie : produits alimentaires et articles du quotidien.",
+  supermarket: "Supermarché : alimentation, boissons et produits du quotidien.",
+  convenience_store: "Supérette de proximité aux horaires étendus.",
+  butcher_shop: "Boucherie : vend de la viande à la coupe.",
+  liquor_store: "Caviste : vins, bières et spiritueux.",
+  food_store: "Commerce alimentaire.",
+  market: "Marché : étals de produits frais et de commerçants.",
+
+  // Commerces
+  store: "Commerce de détail.",
+  clothing_store: "Magasin de vêtements.",
+  shoe_store: "Magasin de chaussures.",
+  jewelry_store: "Bijouterie : bijoux et montres.",
+  book_store: "Librairie : livres neufs, conseils de lecture.",
+  electronics_store: "Magasin d'électronique : téléphones, ordinateurs et appareils high-tech.",
+  cell_phone_store: "Boutique de téléphonie mobile : téléphones, forfaits et accessoires.",
+  furniture_store: "Magasin de meubles.",
+  home_goods_store: "Magasin d'articles pour la maison et de décoration.",
+  home_improvement_store: "Magasin de bricolage : outillage et matériaux.",
+  hardware_store: "Quincaillerie : outils, visserie et petit matériel.",
+  florist: "Fleuriste : bouquets, plantes et compositions florales.",
+  gift_shop: "Boutique de cadeaux et souvenirs.",
+  pet_store: "Animalerie : nourriture et accessoires pour animaux.",
+  sporting_goods_store: "Magasin d'articles de sport.",
+  bicycle_store: "Magasin de vélos : vente, réparation et accessoires.",
+  department_store: "Grand magasin : nombreux rayons réunis sous un même toit.",
+  shopping_mall: "Centre commercial regroupant de nombreuses boutiques.",
+  discount_store: "Magasin discount à petits prix.",
+  pharmacy: "Pharmacie : délivre des médicaments et donne des conseils de santé.",
+  drugstore: "Pharmacie / droguerie : médicaments et produits d'hygiène.",
+  optician: "Opticien : lunettes, lentilles et examens de la vue.",
+
+  // Services
+  hair_salon: "Salon de coiffure : coupes, colorations et soins capillaires.",
+  hair_care: "Salon de coiffure : coupes, colorations et soins capillaires.",
+  barber_shop: "Barbier : coupes pour hommes et entretien de la barbe.",
+  beauty_salon: "Institut de beauté : soins du visage, du corps et esthétique.",
+  nail_salon: "Onglerie : manucure et pose d'ongles.",
+  spa: "Spa : soins de bien-être, massages et détente.",
+  laundry: "Laverie / pressing : lavage et entretien du linge.",
+  dry_cleaning: "Pressing : nettoyage à sec des vêtements.",
+  real_estate_agency: "Agence immobilière : achat, vente et location de biens.",
+  insurance_agency: "Agence d'assurance : contrats auto, habitation, santé…",
+  travel_agency: "Agence de voyages : organise séjours, vols et circuits.",
+  lawyer: "Cabinet d'avocat : conseil juridique et défense devant les tribunaux.",
+  accounting: "Cabinet comptable : tenue des comptes, déclarations et conseil.",
+  bank: "Banque : comptes, prêts, épargne et services financiers.",
+  atm: "Distributeur automatique de billets.",
+  post_office: "Bureau de poste : envoi de courrier et de colis.",
+  locksmith: "Serrurier : ouverture de portes et pose de serrures.",
+  plumber: "Plombier : installation et dépannage de plomberie.",
+  electrician: "Électricien : installation et dépannage électrique.",
+  painter: "Peintre en bâtiment.",
+  roofing_contractor: "Couvreur : pose et réparation de toitures.",
+  general_contractor: "Entreprise du bâtiment : travaux de construction et de rénovation.",
+  moving_company: "Entreprise de déménagement.",
+  storage: "Garde-meubles et location d'espaces de stockage.",
+  car_repair: "Garage : entretien et réparation automobile.",
+  car_wash: "Station de lavage automobile.",
+  car_dealer: "Concessionnaire automobile : vente de véhicules neufs et d'occasion.",
+  car_rental: "Location de voitures.",
+  gas_station: "Station-service : carburant et petite boutique.",
+  electric_vehicle_charging_station: "Borne de recharge pour véhicules électriques.",
+  parking: "Parking.",
+  courier_service: "Service de coursiers et de livraison.",
+  funeral_home: "Pompes funèbres : organisation des obsèques.",
+  veterinary_care: "Clinique vétérinaire : soins pour animaux de compagnie.",
+  consultant: "Cabinet de conseil.",
+  corporate_office: "Siège ou bureaux d'entreprise.",
+  telecommunications_service_provider: "Opérateur de télécommunications : internet, téléphone et TV.",
+
+  // Santé
+  doctor: "Cabinet médical : consultations et soins.",
+  dentist: "Cabinet dentaire : soins et chirurgie des dents.",
+  dental_clinic: "Clinique dentaire : soins et chirurgie des dents.",
+  hospital: "Hôpital : urgences, hospitalisations et soins spécialisés.",
+  medical_lab: "Laboratoire d'analyses médicales.",
+  physiotherapist: "Kinésithérapeute : rééducation et soins par le mouvement.",
+  chiropractor: "Chiropracteur : soins des troubles du dos et des articulations.",
+
+  // Hébergement, loisirs, culture
+  hotel: "Hôtel : chambres à la nuitée et services d'hébergement.",
+  lodging: "Hébergement : chambres ou logements pour de courts séjours.",
+  bed_and_breakfast: "Chambre d'hôtes : nuit et petit-déjeuner chez l'habitant.",
+  hostel: "Auberge de jeunesse : hébergement économique en dortoir ou chambre.",
+  campground: "Camping : emplacements pour tentes, caravanes et mobil-homes.",
+  gym: "Salle de sport : musculation, cardio et cours collectifs.",
+  fitness_center: "Salle de sport : musculation, cardio et cours collectifs.",
+  yoga_studio: "Studio de yoga : cours collectifs et particuliers.",
+  movie_theater: "Cinéma : projections de films.",
+  museum: "Musée : expositions d'art, d'histoire ou de sciences.",
+  art_gallery: "Galerie d'art : expose et vend des œuvres.",
+  tourist_attraction: "Lieu touristique à visiter.",
+  amusement_park: "Parc d'attractions : manèges et spectacles.",
+  bowling_alley: "Bowling.",
+  casino: "Casino : jeux de table et machines à sous.",
+  event_venue: "Salle de réception pour événements et séminaires.",
+  wedding_venue: "Lieu de réception pour mariages.",
+  library: "Bibliothèque : prêt de livres et espaces de lecture.",
+  park: "Parc ou jardin public.",
+
+  // Éducation et administration
+  school: "École.",
+  primary_school: "École primaire.",
+  secondary_school: "Collège ou lycée.",
+  university: "Université : enseignement supérieur et recherche.",
+  preschool: "École maternelle.",
+  child_care_agency: "Crèche ou garde d'enfants.",
+  driving_school: "Auto-école : cours de code et de conduite.",
+  church: "Église : lieu de culte chrétien.",
+  mosque: "Mosquée : lieu de culte musulman.",
+  synagogue: "Synagogue : lieu de culte juif.",
+  city_hall: "Mairie : services administratifs de la commune.",
+  police: "Commissariat ou gendarmerie.",
+  local_government_office: "Service administratif public.",
+};
+
+const capitalize = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+// b : objet entreprise construit par listBusinesses. Retourne { text, source }.
+// source vaut "google" (rédigé par Google), "ia" (résumé IA de Google) ou "categorie".
+function describeBusiness(b) {
+  if (b.editorialSummary) return { text: b.editorialSummary, source: "google" };
+  if (b.generativeSummary) return { text: b.generativeSummary, source: "ia" };
+  if (b.type && TYPE_DESCRIPTIONS[b.type]) return { text: TYPE_DESCRIPTIONS[b.type], source: "categorie" };
+  if (b.typeLabel) return { text: `${capitalize(b.typeLabel)}.`, source: "categorie" };
+  if (b.type) return { text: `${capitalize(b.type.replaceAll("_", " "))}.`, source: "categorie" };
+  return { text: "Aucune description disponible pour cette entreprise.", source: "categorie" };
+}

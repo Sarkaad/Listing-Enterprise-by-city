@@ -7,23 +7,49 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Entreprises par ville</h1>
-    <label for="city">Ville</label>
-    <input id="city" list="city-options" placeholder="Tapez le nom d'une ville…" autocomplete="off">
-    <datalist id="city-options"></datalist>
-    <div id="google-autocomplete" hidden></div>
-    <p id="error" role="alert" hidden></p>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Entreprises par ville</h1>
+      <p class="tagline">Choisissez une ville : découvrez 100 entreprises qui s'y trouvent et ce que fait chacune d'elles.</p>
+      <div class="search-card">
+        <label for="city">Ville</label>
+        <input id="city" list="city-options" placeholder="Tapez le nom d'une ville…" autocomplete="off">
+        <datalist id="city-options"></datalist>
+        <div id="google-autocomplete" hidden></div>
+        <p id="error" role="alert" hidden></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
     <section id="selected" hidden>
-      <h2 id="selected-name"></h2>
-      <p id="selected-detail"></p>
+      <div>
+        <h2 id="selected-name"></h2>
+        <p id="selected-detail"></p>
+      </div>
+      <p id="status" role="status" hidden></p>
     </section>
-    <p id="status" hidden></p>
-    <ol id="results"></ol>
+
+    <div id="toolbar" class="toolbar" hidden>
+      <input id="filter-text" type="search" placeholder="Filtrer par nom, activité ou adresse…" aria-label="Filtrer les entreprises">
+      <select id="filter-type" aria-label="Filtrer par catégorie">
+        <option value="">Toutes les catégories</option>
+      </select>
+      <span id="filter-count" class="count"></span>
+    </div>
+
+    <ol id="results" class="cards"></ol>
+    <p id="empty" class="empty" hidden>Aucune entreprise ne correspond à ce filtre.</p>
   </main>
+
+  <footer class="wrap footer">
+    Données : Google Places. Les descriptions viennent de Google quand elles existent, sinon elles sont déduites de la catégorie de l'entreprise.
+  </footer>
+
   <script src="config.js" onerror="void 0"></script>
   <script src="cities.js"></script>
   <script src="businesses.js"></script>
+  <script src="descriptions.js"></script>
   <script src="display.js"></script>
   <script src="app.js"></script>
 </body>
